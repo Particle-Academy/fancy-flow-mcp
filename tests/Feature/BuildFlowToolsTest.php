@@ -75,6 +75,42 @@ it('builds, validates, exports and runs a workflow end to end', function (): voi
     ])->assertOk()->assertSee('"ok": true');
 });
 
+/** A webhook feeding a transform that reads one path. */
+function seededRun(string $path, array $seed): \Laravel\Mcp\Server\Testing\TestResponse
+{
+    $id = 'wf_seed_'.md5($path.json_encode($seed));
+    FlowBuilderServer::tool(CreateWorkflowTool::class, ['workflow_id' => $id])->assertOk();
+    FlowBuilderServer::tool(AddNodeTool::class, ['workflow_id' => $id, 'kind' => 'webhook_trigger', 'node_id' => 'hook', 'config' => ['path' => '/hooks/x', 'method' => 'POST']])->assertOk();
+    FlowBuilderServer::tool(AddNodeTool::class, ['workflow_id' => $id, 'kind' => 'transform', 'node_id' => 'pick', 'config' => ['mode' => 'fields', 'fields' => [['key' => 'picked', 'value' => $path]]]])->assertOk();
+    FlowBuilderServer::tool(ConnectNodesTool::class, ['workflow_id' => $id, 'source' => 'hook', 'target' => 'pick'])->assertOk();
+
+    return FlowBuilderServer::tool(RunWorkflowTool::class, ['workflow_id' => $id, 'initial_inputs' => ['hook' => $seed]])->assertOk();
+}
+
+it('tells an agent to seed the fields themselves, and that shape reads as a real request does', function (): void {
+    $description = json_encode(app(RunWorkflowTool::class)->toArray());
+
+    // "keyed by node id then port" made agents seed {"out": {...}} and then read
+    // {{ in.out.id }}, which is empty for every real request.
+    expect($description)->not->toContain('then port')->not->toContain('<port>')
+        ->and($description)->toContain('with no wrapper');
+
+    seededRun('{{ in.id }}', ['id' => 'REQ-1'])->assertSee('"picked": "REQ-1"')->assertDontSee('warnings');
+});
+
+it('warns when a seed is wrapped in the output port name', function (): void {
+    seededRun('{{ in.out.id }}', ['out' => ['id' => 'REQ-1']])
+        ->assertSee('is wrapped in')
+        ->assertSee('hook');
+});
+
+it('does not warn about a real field called out', function (array $seed): void {
+    seededRun('{{ in.out }}', $seed)->assertDontSee('warnings');
+})->with([
+    'beside other fields' => [['out' => ['id' => 'x'], 'id' => 'y']],
+    'a plain value' => [['out' => 'x']],
+]);
+
 it('rejects an invalid connection with a helpful message', function (): void {
     $id = 'wf_ports';
     FlowBuilderServer::tool(CreateWorkflowTool::class, ['workflow_id' => $id])->assertOk();

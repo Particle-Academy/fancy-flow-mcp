@@ -12,6 +12,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`run_workflow` no longer teaches agents a path that only works in its own test
+  run.** It described `initial_inputs` as "node id then port", so an agent could seed
+  `{"webhook-1": {"out": {...}}}`, see `{{ in.out.id }}` work, and ship a workflow
+  that reads nothing from a real request. The description now asks for the fields a
+  real start sends, and the reply carries a `warnings` entry when a seed is wrapped in
+  `out`. The run and its outputs are unchanged. Nothing to do; an agent that already
+  built a workflow with `{{ in.out.<field> }}` after a trigger should use
+  `{{ in.<field> }}`.
+
 ## [0.7.0] - 2026-11-19
 
 ### Changed
