@@ -34,6 +34,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   built a workflow with `{{ in.out.<field> }}` after a trigger should use
   `{{ in.<field> }}`.
 
+### Security
+
+- **BREAKING:** `laravel/mcp` 1.2.1 is the minimum (was 0.9). Every older version has a
+  published advisory in its MCP client: GHSA-xm6v-m5jf-fqcc, GHSA-m25c-38v7-94p8 or
+  GHSA-mx2h-h55v-pm44. This package runs a server and does not use that client.
+  **What to do:** if your app is on `laravel/mcp` 0.9, or 1.x before 1.2.1, run
+  `composer update particle-academy/fancy-flow-mcp laravel/mcp`. Otherwise, nothing.
+
 ## [0.6.0] - 2026-11-04
 
 ### Changed
