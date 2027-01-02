@@ -28,7 +28,7 @@
     "require": {
         "php": "^8.3",
         "ext-json": "*",
-        "laravel/mcp": "^0.9",
+        "laravel/mcp": "^0.9 || ^1.2.1",
         "particle-academy/fancy-flow-php": ">=0.8 <2.0"
     },
     "require-dev": {

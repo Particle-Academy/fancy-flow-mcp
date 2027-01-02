@@ -12,6 +12,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.2] - 2027-01-02
+
+### Security
+
+- Laravel 12 and 13 apps can now install the fixed `laravel/mcp` 1.2.1 or later
+  1.x release. Versions 1.0.0 through 1.2.0 remain excluded. PHP and the
+  `fancy-flow-php` requirements are unchanged; the 0.9 line remains available
+  for Laravel 11. Published upstream advisories: GHSA-xm6v-m5jf-fqcc,
+  GHSA-m25c-38v7-94p8 and GHSA-mx2h-h55v-pm44. This package implements the
+  server rather than using the affected client.
+  **Consumer action:** on Laravel 12 or 13 run
+  `composer update particle-academy/fancy-flow-mcp laravel/mcp -W`.
+  There is no fixed upstream release for Laravel 11; those apps stay on an
+  affected version until they upgrade Laravel.
+
 ## [0.1.1] — 2026-07-28
 
 ### Changed
